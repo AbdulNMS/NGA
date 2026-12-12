@@ -1,0 +1,6 @@
+unzip FingerDot.zip && cd FingerDot
+git init -b main
+git add .
+git commit -m "Finger Dot app"
+git remote add origin https://github.com/<USER>/<REPO>.git
+git push -u origin main
