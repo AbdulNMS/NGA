@@ -1,30 +1,6 @@
-name: Build APK
-
-on:
-  push:
-  workflow_dispatch:
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: 17
-
-      - name: Unzip project
-        run: unzip -q DeviceInfo-fixed.zip
-
-      - name: Build debug APK
-        working-directory: DeviceInfo-1.0.0
-        run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug --stacktrace
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: DeviceInfo-debug-apk
-          path: DeviceInfo-1.0.0/app/build/outputs/apk/debug/*.apk
+unzip FingerDot.zip && cd FingerDot
+git init -b main
+git add .
+git commit -m "Finger Dot app"
+git remote add origin https://github.com/<USER>/<REPO>.git
+git push -u origin main
