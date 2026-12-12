@@ -1,6 +1,36 @@
-unzip FingerDot.zip && cd FingerDot
-git init -b main
-git add .
-git commit -m "Finger Dot app"
-git remote add origin https://github.com/<USER>/<REPO>.git
-git push -u origin main
+name: Build APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Download MediaPipe model
+        run: |
+          MODEL=app/src/main/assets/hand_landmarker.task
+          if [ ! -s "$MODEL" ]; then
+            mkdir -p app/src/main/assets
+            curl -fSL -o "$MODEL" https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task
+          fi
+      - run: gradle --no-daemon lintDebug
+      - run: gradle --no-daemon assembleDebug
+      - run: test -s app/build/outputs/apk/debug/app-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
